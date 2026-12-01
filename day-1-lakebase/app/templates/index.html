@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Support Ticket Tracker — DataExpert Task 1</title>
+<style>
+  :root {
+    --bg-1: #eef3fb;
+    --bg-2: #dce7fa;
+    --card: #ffffff;
+    --ink: #1f2a44;
+    --ink-soft: #5a6785;
+    --line: #e3e9f4;
+    --accent: #f97316;
+    --accent-dark: #ea580c;
+    --accent-soft: #fff1e6;
+    --blue: #2563eb;
+    --green: #1a7f37;
+    --red: #d32f2f;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    color: var(--ink);
+    min-height: 100vh;
+    background: linear-gradient(160deg, var(--bg-1) 0%, var(--bg-2) 100%);
+    padding: 28px clamp(16px, 4vw, 48px) 60px;
+  }
+
+  header.topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; margin-bottom: 26px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand-mark {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 700; box-shadow: 0 6px 14px rgba(249,115,22,.28);
+  }
+  .brand h1 { font-size: 21px; letter-spacing: -.2px; }
+  .brand p { font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; }
+  .db-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 999px; padding: 7px 14px; font-size: 12.5px; color: var(--ink-soft);
+    box-shadow: 0 2px 6px rgba(31,42,68,.05);
+  }
+  .db-dot { width: 9px; height: 9px; border-radius: 50%; background: #c3ccdd; }
+  .db-dot.ok { background: var(--green); box-shadow: 0 0 0 4px rgba(26,127,55,.15); }
+  .db-dot.down { background: var(--red); box-shadow: 0 0 0 4px rgba(211,47,47,.15); }
+
+  .stats-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px; margin-bottom: 26px;
+  }
+  .stat-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px 18px; box-shadow: 0 4px 14px rgba(31,42,68,.06);
+    border-top: 3px solid var(--blue);
+  }
+  .stat-card:nth-child(2) { border-top-color: var(--accent); }
+  .stat-card:nth-child(3) { border-top-color: #8b5cf6; }
+  .stat-card:nth-child(4) { border-top-color: var(--green); }
+  .stat-card:nth-child(5) { border-top-color: #0891b2; }
+  .stat-card .num { font-size: 26px; font-weight: 700; }
+  .stat-card .lbl { font-size: 12px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .6px; margin-top: 3px; }
+
+  .layout { display: grid; grid-template-columns: 320px 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: 0 4px 14px rgba(31,42,68,.06); padding: 20px;
+  }
+  .card h2 { font-size: 15px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .card h2::before {
+    content: ''; width: 8px; height: 8px; border-radius: 3px;
+    background: var(--accent); display: inline-block;
+  }
+
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-soft); margin: 12px 0 5px; }
+  input, select, textarea {
+    width: 100%; border: 1px solid var(--line); border-radius: 9px;
+    padding: 9px 11px; font: inherit; color: var(--ink); background: #fbfcfe;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none; border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(249,115,22,.14);
+  }
+  textarea { resize: vertical; min-height: 74px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: none; border-radius: 9px; padding: 10px 16px; font: inherit; font-weight: 600;
+    cursor: pointer; transition: transform .12s, box-shadow .12s, background .15s;
+  }
+  .btn-primary {
+    width: 100%; margin-top: 16px; background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+    color: #fff; box-shadow: 0 6px 14px rgba(249,115,22,.3);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(249,115,22,.38); }
+  .btn-primary:disabled { opacity: .55; cursor: wait; transform: none; }
+  .btn-ghost {
+    background: var(--accent-soft); color: var(--accent-dark); font-size: 13px; padding: 7px 12px;
+  }
+  .btn-ghost:hover { background: #ffe3cc; }
+  .btn-danger {
+    background: #fdecec; color: var(--red); font-size: 13px; padding: 7px 12px;
+  }
+  .btn-danger:hover { background: #f9d8d8; }
+  .form-msg { font-size: 12.5px; margin-top: 10px; min-height: 16px; }
+  .form-msg.err { color: var(--red); }
+  .form-msg.ok { color: var(--green); }
+
+  .filters { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .chip {
+    border: 1px solid var(--line); background: var(--card); color: var(--ink-soft);
+    border-radius: 999px; padding: 6px 15px; font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all .15s;
+  }
+  .chip.active {
+    background: var(--ink); border-color: var(--ink); color: #fff;
+  }
+
+  #ticket-list { display: flex; flex-direction: column; gap: 14px; }
+  .ticket { border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); overflow: hidden; }
+  .ticket-head {
+    display: flex; align-items: center; gap: 12px; padding: 15px 18px; cursor: pointer; flex-wrap: wrap;
+  }
+  .ticket-head:hover { background: #f7f9fe; }
+  .ticket-id { color: var(--ink-soft); font-size: 13px; font-weight: 700; }
+  .ticket-title { font-weight: 600; font-size: 15px; flex: 1; min-width: 160px; }
+  .pill {
+    border-radius: 999px; padding: 4px 12px; font-size: 11.5px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .5px;
+  }
+  .pill-open { background: #e8f1ff; color: var(--blue); }
+  .pill-in_progress { background: #f3ecff; color: #7c3aed; }
+  .pill-resolved { background: #e7f6ea; color: var(--green); }
+  .prio { border-radius: 6px; padding: 3px 9px; font-size: 11.5px; font-weight: 700; }
+  .prio-low { background: #eef2f7; color: var(--ink-soft); }
+  .prio-medium { background: #e8f1ff; color: var(--blue); }
+  .prio-high { background: #fff1e6; color: var(--accent-dark); }
+  .prio-urgent { background: #fdecec; color: var(--red); }
+  .ticket-meta { font-size: 12px; color: var(--ink-soft); display: flex; gap: 14px; flex-wrap: wrap; }
+
+  .ticket-body { border-top: 1px solid var(--line); padding: 18px; display: none; }
+  .ticket-body.open { display: block; }
+  .thread { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+  .msg {
+    background: #f6f8fd; border: 1px solid var(--line); border-radius: 10px;
+    padding: 11px 14px; max-width: 92%; margin-left: auto;
+  }
+  .msg:first-child { margin-left: 0; background: var(--accent-soft); border-color: #ffd9b8; }
+  .msg .who { font-size: 12px; font-weight: 700; color: var(--accent-dark); }
+  .msg .when { font-size: 11px; color: var(--ink-soft); margin-left: 8px; font-weight: 400; }
+  .msg .txt { font-size: 13.5px; margin-top: 4px; white-space: pre-wrap; }
+  .reply-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .reply-row select { width: auto; }
+  .reply-row textarea { flex: 1; min-width: 200px; }
+  .actions-row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; align-items: center; }
+  .actions-row select { width: auto; padding: 7px 10px; font-size: 13px; }
+
+  .empty {
+    text-align: center; padding: 46px 20px; color: var(--ink-soft);
+    border: 2px dashed var(--line); border-radius: var(--radius); background: #fbfcfe;
+  }
+  .empty .big { font-size: 34px; margin-bottom: 10px; }
+  .empty h3 { color: var(--ink); margin-bottom: 6px; }
+  .empty p { font-size: 13.5px; }
+  .toast {
+    position: fixed; bottom: 22px; right: 22px; background: var(--ink); color: #fff;
+    border-radius: 10px; padding: 12px 18px; font-size: 13.5px; box-shadow: 0 10px 26px rgba(0,0,0,.25);
+    opacity: 0; transform: translateY(8px); transition: all .25s; pointer-events: none; z-index: 50;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">T</div>
+    <div>
+      <h1>Support Ticket Tracker</h1>
+      <p>DataExpert · Rise of the AI Data Engineer · Task 1 · Lakebase Postgres</p>
+    </div>
+  </div>
+  <div class="db-badge"><span class="db-dot" id="db-dot"></span><span id="db-text">checking database…</span></div>
+</header>
+
+<div class="stats-row">
+  <div class="stat-card"><div class="num" id="s-total">–</div><div class="lbl">Tickets</div></div>
+  <div class="stat-card"><div class="num" id="s-open">–</div><div class="lbl">Open</div></div>
+  <div class="stat-card"><div class="num" id="s-progress">–</div><div class="lbl">In Progress</div></div>
+  <div class="stat-card"><div class="num" id="s-resolved">–</div><div class="lbl">Resolved</div></div>
+  <div class="stat-card"><div class="num" id="s-messages">–</div><div class="lbl">Messages</div></div>
+</div>
+
+<div class="layout">
+  <aside class="card">
+    <h2>New Ticket</h2>
+    <form id="new-ticket">
+      <label for="f-title">Title</label>
+      <input id="f-title" maxlength="200" placeholder="Brief summary of the issue" required>
+      <label for="f-by">Your name</label>
+      <input id="f-by" maxlength="100" placeholder="e.g. Alex" required>
+      <label for="f-priority">Priority</label>
+      <select id="f-priority">
+        <option value="low">Low</option>
+        <option value="medium" selected>Medium</option>
+        <option value="high">High</option>
+        <option value="urgent">Urgent</option>
+      </select>
+      <label for="f-message">First message (optional)</label>
+      <textarea id="f-message" maxlength="2000" placeholder="Describe the problem in detail…"></textarea>
+      <button class="btn btn-primary" type="submit" id="create-btn">＋ Create Ticket</button>
+      <div class="form-msg" id="form-msg"></div>
+    </form>
+  </aside>
+
+  <main>
+    <div class="filters" id="filters">
+      <button class="chip active" data-status="">All</button>
+      <button class="chip" data-status="open">Open</button>
+      <button class="chip" data-status="in_progress">In Progress</button>
+      <button class="chip" data-status="resolved">Resolved</button>
+    </div>
+    <div id="ticket-list"></div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const STATUSES = ['open', 'in_progress', 'resolved'];
+  let currentFilter = '';
+  let expandedId = null;
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g,
+    c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function toast(text) {
+    const t = $('toast');
+    t.textContent = text; t.classList.add('show');
+    clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return '';
+    const d = new Date(iso.replace(' ', 'T'));
+    return isNaN(d) ? iso : d.toLocaleString([], {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'});
+  }
+
+  async function api(path, opts = {}) {
+    const res = await fetch(path, {
+      headers: {'Content-Type': 'application/json'},
+      ...opts,
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+    return data;
+  }
+
+  async function checkHealth() {
+    try {
+      await api('/api/health');
+      $('db-dot').className = 'db-dot ok';
+      $('db-text').textContent = 'Lakebase connected';
+    } catch (e) {
+      $('db-dot').className = 'db-dot down';
+      $('db-text').textContent = 'Database unreachable';
+    }
+  }
+
+  async function refreshStats() {
+    try {
+      const s = await api('/api/stats');
+      $('s-total').textContent = s.tickets;
+      $('s-open').textContent = s.open;
+      $('s-progress').textContent = s.in_progress;
+      $('s-resolved').textContent = s.resolved;
+      $('s-messages').textContent = s.messages;
+    } catch (e) { /* stats card stays at – */ }
+  }
+
+  async function refreshTickets() {
+    const list = $('ticket-list');
+    list.innerHTML = '<div class="empty"><div class="big">⏳</div><p>Loading tickets…</p></div>';
+    try {
+      const tickets = await api('/api/tickets' + (currentFilter ? `?status=${encodeURIComponent(currentFilter)}` : ''));
+      if (!tickets.length) {
+        list.innerHTML = `
+          <div class="empty">
+            <div class="big">🎫</div>
+            <h3>No tickets yet</h3>
+            <p>${currentFilter ? 'Nothing with this filter — try “All”.' : 'Create your first ticket with the form on the left.'}</p>
+          </div>`;
+        return;
+      }
+      list.innerHTML = '';
+      tickets.forEach(t => list.appendChild(renderTicket(t)));
+      if (expandedId) {
+        const el = list.querySelector(`[data-id="${expandedId}"] .ticket-body`);
+        if (el) { el.classList.add('open'); loadDetail(expandedId); }
+      }
+    } catch (e) {
+      list.innerHTML = `<div class="empty"><div class="big">⚠️</div><h3>Couldn't load tickets</h3><p>${esc(e.message)}</p></div>`;
+    }
+  }
+
+  function renderTicket(t) {
+    const card = document.createElement('div');
+    card.className = 'ticket';
+    card.dataset.id = t.ticket_id;
+    card.innerHTML = `
+      <div class="ticket-head">
+        <span class="ticket-id">#${t.ticket_id}</span>
+        <span class="ticket-title">${esc(t.title)}</span>
+        <span class="pill pill-${esc(t.status)}">${esc(t.status.replace('_', ' '))}</span>
+        <span class="prio prio-${esc(t.ticket_priority || 'low')}">${esc((t.ticket_priority || '—').toUpperCase())}</span>
+        <span class="ticket-meta">
+          <span>👤 ${esc(t.created_by)}</span>
+          <span>🕒 ${fmtDate(t.created_at)}</span>
+          <span>💬 ${t.message_count} message${t.message_count === 1 ? '' : 's'}</span>
+        </span>
+      </div>
+      <div class="ticket-body"></div>`;
+    card.querySelector('.ticket-head').addEventListener('click', () => toggleDetail(t.ticket_id));
+    return card;
+  }
+
+  function toggleDetail(id) {
+    const body = document.querySelector(`.ticket[data-id="${id}"] .ticket-body`);
+    const wasOpen = body.classList.contains('open');
+    document.querySelectorAll('.ticket-body.open').forEach(b => b.classList.remove('open'));
+    expandedId = wasOpen ? null : id;
+    if (expandedId) { body.classList.add('open'); loadDetail(id); }
+  }
+
+  async function loadDetail(id) {
+    const body = document.querySelector(`.ticket[data-id="${id}"] .ticket-body`);
+    body.innerHTML = '<p style="color:var(--ink-soft);font-size:13px;">Loading thread…</p>';
+    try {
+      const {ticket, messages} = await api(`/api/tickets/${id}`);
+      const thread = messages.map(m => `
+        <div class="msg">
+          <span class="who">${esc(m.author)}</span><span class="when">${fmtDate(m.created_at)}</span>
+          <div class="txt">${esc(m.message_text)}</div>
+        </div>`).join('') || '<p style="font-size:13px;color:var(--ink-soft)">No messages yet — start the conversation below.</p>';
+      body.innerHTML = `
+        <div class="thread">${thread}</div>
+        <div class="reply-row">
+          <input id="reply-who-${id}" maxlength="100" placeholder="Your name" value="${esc(ticket.created_by)}" style="width:140px">
+          <textarea id="reply-txt-${id}" maxlength="2000" placeholder="Write a reply…"></textarea>
+          <button class="btn btn-ghost" data-act="reply">Send</button>
+        </div>
+        <div class="actions-row">
+          <label style="margin:0">Status</label>
+          <select data-act="status">
+            ${STATUSES.map(s => `<option value="${s}" ${s === ticket.status ? 'selected' : ''}>${s.replace('_',' ')}</option>`).join('')}
+          </select>
+          <button class="btn btn-danger" data-act="delete">Delete ticket</button>
+        </div>`;
+      body.querySelector('[data-act="reply"]').addEventListener('click', async () => {
+        const who = body.querySelector(`#reply-who-${id}`).value.trim();
+        const txt = body.querySelector(`#reply-txt-${id}`).value.trim();
+        if (!who || !txt) return toast('Name and message are required');
+        try {
+          await api(`/api/tickets/${id}/messages`, {method:'POST', body:{author: who, message_text: txt}});
+          toast('Reply added');
+          loadDetail(id); refreshTickets(); refreshStats();
+        } catch (e) { toast(e.message); }
+      });
+      body.querySelector('[data-act="status"]').addEventListener('change', async (ev) => {
+        try {
+          await api(`/api/tickets/${id}`, {method:'PATCH', body:{status: ev.target.value}});
+          toast('Status updated');
+          refreshTickets(); refreshStats();
+        } catch (e) { toast(e.message); }
+      });
+      body.querySelector('[data-act="delete"]').addEventListener('click', async () => {
+        if (!confirm('Delete this ticket and all its messages?')) return;
+        try {
+          await api(`/api/tickets/${id}`, {method:'DELETE'});
+          expandedId = null;
+          toast('Ticket deleted');
+          refreshTickets(); refreshStats();
+        } catch (e) { toast(e.message); }
+      });
+    } catch (e) {
+      body.innerHTML = `<p style="color:var(--red);font-size:13px;">${esc(e.message)}</p>`;
+    }
+  }
+
+  $('new-ticket').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const btn = $('create-btn'), msg = $('form-msg');
+    btn.disabled = true; msg.className = 'form-msg'; msg.textContent = '';
+    try {
+      const out = await api('/api/tickets', {method:'POST', body:{
+        title: $('f-title').value.trim(),
+        created_by: $('f-by').value.trim(),
+        priority: $('f-priority').value,
+        message: $('f-message').value.trim(),
+      }});
+      msg.classList.add('ok'); msg.textContent = `Ticket #${out.ticket_id} created`;
+      $('f-title').value = ''; $('f-message').value = '';
+      toast('Ticket created');
+      refreshTickets(); refreshStats();
+    } catch (e) {
+      msg.classList.add('err'); msg.textContent = e.message;
+    } finally { btn.disabled = false; }
+  });
+
+  $('filters').addEventListener('click', (ev) => {
+    const chip = ev.target.closest('.chip');
+    if (!chip) return;
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    currentFilter = chip.dataset.status;
+    refreshTickets();
+  });
+
+  checkHealth(); refreshStats(); refreshTickets();
+  setInterval(() => { checkHealth(); refreshStats(); }, 30000);
+</script>
+</body>
+</html>

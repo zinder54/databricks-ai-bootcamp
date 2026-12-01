@@ -1,0 +1,9 @@
+command:
+  - "python"
+  - "app.py"
+
+env:
+  - name: LAKEBASE_SECRET_SCOPE
+    value: "database_task1"
+  - name: LAKEBASE_SECRET_KEY
+    value: "lakebase-url_task_1"

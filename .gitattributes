@@ -1,0 +1,2 @@
+# Normalise line endings so Windows/Mac/Linux checkouts do not create noisy diffs
+* text=auto
